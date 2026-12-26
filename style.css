@@ -314,11 +314,85 @@ body::before {
 }
 .hud {
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 8px 14px;
     padding: 9px 14px;
     color: var(--cream);
     background: var(--ink);
-    font-size: 13px;
+    font-size: 12px;
+}
+.meter-group, .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.hud-stats {
+    gap: 14px;
+    white-space: nowrap;
+}
+.meter-label {
+    text-transform: uppercase;
+    font-size: 11px;
+    color: #ffe2f2;
+}
+.meter-track {
+    position: relative;
+    width: 110px;
+    height: 14px;
+    border: 2px solid #fff3d8;
+    border-radius: 999px;
+    background: #2f0e27;
+    overflow: hidden;
+    box-shadow: inset 0 2px 3px #00000066;
+}
+.power-track {
+    width: 78px;
+}
+.meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width .2s ease-out, filter .2s ease-out;
+}
+.belly-fill {
+    background: linear-gradient(90deg, #ff9ccc, #f85b9d 60%, #ff476f);
+    box-shadow: inset 0 2px 0 #ffe2f2aa;
+}
+.belly-fill.warning {
+    background: linear-gradient(90deg, #ff7eb3, #ff476f 55%, #ff2e4c);
+    animation: danger-pulse .55s ease-in-out infinite alternate;
+}
+.belly-fill.glowing {
+    background: linear-gradient(90deg, #8cf5b5, #ffe070 65%, #ff9ccc);
+    filter: brightness(1.18);
+}
+.power-fill {
+    background: linear-gradient(90deg, #ffd166, #fff1bd);
+    box-shadow: inset 0 2px 0 #ffffffbb;
+}
+.power-fill.ready {
+    animation: power-pulse .9s ease-in-out infinite alternate;
+}
+#bellyValue, #powerValue {
+    min-width: 34px;
+    font-size: 11px;
+    color: var(--cream);
+}
+#powerValue.ready {
+    color: #ffe070;
+}
+@keyframes danger-pulse {
+    from { filter: brightness(1); box-shadow: inset 0 2px 0 #ffe2f2aa, 0 0 0 transparent; }
+    to { filter: brightness(1.22); box-shadow: inset 0 2px 0 #ffffffcc, 0 0 10px #ff476fcc; }
+}
+@keyframes power-pulse {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.25); }
+}
+@keyframes plate-pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.14); }
+    100% { transform: scale(1); }
 }
 #gameCanvas { width: 100%; line-height: 0; }
 #gameCanvas canvas { display: block; width: 100% !important; height: auto !important; }
@@ -326,15 +400,22 @@ body::before {
 #plateProgress { flex-wrap: wrap; gap: 5px; font-size: 11px; }
 #plateProgress span {
     padding: 5px 8px;
-    border: 1px solid #a64b7e;
+    border: 1.5px solid #a64b7e;
     border-radius: 20px;
     background: #ffd9e8;
+    transition: background .2s, border-color .2s, color .2s;
 }
-#plateProgress .collected { background: #c5f1c5; border-color: #4a8556; color: #235a31; }
+#plateProgress .collected {
+    background: #c5f1c5;
+    border-color: #4a8556;
+    color: #235a31;
+    animation: plate-pop .28s ease-out;
+}
 #cameraStatus, #trainerText { margin: 0; font-size: 13px; font-weight: 700; }
+#trainerText { color: #8c1e58; }
 
 .panel {
-    max-width: min(460px, calc(100vw - 32px));
+    max-width: min(470px, calc(100vw - 32px));
     padding: 24px;
     border: 3px solid var(--ink);
     border-radius: 20px;
@@ -342,7 +423,8 @@ body::before {
     background: #ffdeeb;
     box-shadow: 0 7px 0 var(--ink);
 }
-.panel h2 { margin: 0 0 12px; }
+.panel h2 { margin: 0 0 10px; }
+.over-subtitle { margin: 0 0 12px; font-weight: 900; color: #b52b73; }
 .panel li { margin: 8px 0; line-height: 1.4; }
 .panel::backdrop { background: #40102d9c; }
 .overlay {
@@ -350,7 +432,7 @@ body::before {
     inset: 0;
     display: grid;
     place-items: center;
-    background: #40102d9c;
+    background: #40102d8a;
     z-index: 5;
 }
 
@@ -370,7 +452,9 @@ body::before {
     .game-heading { align-items: flex-start; }
     .game-actions { gap: 6px; }
     .game-actions .arcade-button { padding: 8px 10px; font-size: 12px; }
-    .hud { padding: 8px; font-size: 11px; }
+    .hud { padding: 8px 10px; font-size: 11px; gap: 6px 10px; }
+    .meter-track { width: 82px; height: 12px; }
+    .power-track { width: 60px; }
 }
 
 @media (min-width: 761px) and (max-height: 800px) {

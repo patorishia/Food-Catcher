@@ -8,6 +8,15 @@
         { minScore: 42, name: 'Chef de equilíbrio', interval: 0.72, speed: 215 }
     ];
     const GROUPS = ['Fruta', 'Vegetais', 'Proteína', 'Cereais'];
+    const BELLY_MAX = 100;
+    const BELLY_GAIN = 25;
+    const BELLY_SHRINK_HEALTHY = 6;
+    const BELLY_SHRINK_VARIED = 14;
+    const BELLY_SHRINK_PLATE = 28;
+    const BELLY_SHRINK_SPECIAL = 20;
+    const POWER_MAX = 100;
+    const POWER_GAIN_HEALTHY = 20;
+    const POWER_GAIN_PLATE = 40;
 
     class FoodGame {
         constructor(random = Math.random, onEvent = () => {}) {
@@ -20,10 +29,29 @@
             return LEVELS.reduce((level, entry, index) => this.score >= entry.minScore ? index : level, 0);
         }
 
+        get bellyRatio() {
+            return Math.min(1, Math.max(0, this.belly / BELLY_MAX));
+        }
+
+        get powerRatio() {
+            return Math.min(1, Math.max(0, this.powerCharge / POWER_MAX));
+        }
+
+        get powerReady() {
+            return this.state === 'playing' && this.specialLeft <= 0 && this.powerCharge >= POWER_MAX;
+        }
+
+        get lives() {
+            if (this.state === 'over' || this.belly >= BELLY_MAX) return 0;
+            return Math.ceil((BELLY_MAX - this.belly) / BELLY_GAIN);
+        }
+
         reset() {
             this.foods = [];
             this.score = 0;
-            this.lives = 3;
+            this.belly = 0;
+            this.powerCharge = POWER_MAX;
+            this.burst = false;
             this.state = 'ready';
             this.plate = new Set();
             this.platesCompleted = 0;
@@ -55,11 +83,19 @@
             return false;
         }
 
-        activateSpecial() {
+        activateSpecial(source = 'apple') {
+            if (this.state !== 'playing') return false;
+            if (source === 'arms') {
+                if (!this.powerReady) return false;
+                this.powerCharge = 0;
+            }
+            const beforeBelly = this.belly;
+            this.belly = Math.max(0, this.belly - BELLY_SHRINK_SPECIAL);
             this.specialLeft = 10;
             this.foods = this.foods.filter(f => f.type !== 'fastfood');
             this.rainIn = 0;
-            this.onEvent('special');
+            this.onEvent('special', { source, shrank: beforeBelly - this.belly, belly: this.belly });
+            return true;
         }
 
         tick(dt, pose, width, height) {
@@ -95,26 +131,48 @@
                     this.foods.splice(i, 1);
                     if (food.type === 'healthy') {
                         const oldLevel = this.level;
+                        const isNewGroup = !this.plate.has(food.variant);
+                        const shrinkAmount = isNewGroup ? BELLY_SHRINK_VARIED : BELLY_SHRINK_HEALTHY;
+                        const beforeBelly = this.belly;
                         this.score++;
+                        this.belly = Math.max(0, this.belly - shrinkAmount);
                         this.plate.add(food.variant);
-                        this.onEvent('healthy');
+                        if (this.specialLeft <= 0) {
+                            this.powerCharge = Math.min(POWER_MAX, this.powerCharge + POWER_GAIN_HEALTHY);
+                        }
+                        this.onEvent('healthy', {
+                            isNewGroup,
+                            variant: food.variant,
+                            shrank: beforeBelly - this.belly,
+                            belly: this.belly
+                        });
                         if (this.plate.size === GROUPS.length) {
+                            const plateBeforeBelly = this.belly;
                             this.score += 4;
                             this.platesCompleted++;
                             this.plate.clear();
-                            this.onEvent('plate');
+                            this.belly = Math.max(0, this.belly - BELLY_SHRINK_PLATE);
+                            if (this.specialLeft <= 0) {
+                                this.powerCharge = Math.min(POWER_MAX, this.powerCharge + POWER_GAIN_PLATE);
+                            }
+                            this.onEvent('plate', {
+                                shrank: plateBeforeBelly - this.belly,
+                                belly: this.belly
+                            });
                         }
                         if (this.level > oldLevel) this.onEvent('levelUp');
                     } else if (food.type === 'fastfood') {
-                        this.lives--;
-                        this.onEvent('hurt');
-                        if (this.lives <= 0) {
+                        this.belly = Math.min(BELLY_MAX, this.belly + BELLY_GAIN);
+                        this.onEvent('hurt', { belly: this.belly, ratio: this.bellyRatio });
+                        if (this.belly >= BELLY_MAX) {
+                            this.burst = true;
                             this.state = 'over';
-                            this.onEvent('over');
+                            this.onEvent('burst', { belly: this.belly });
+                            this.onEvent('over', { burst: true });
                             break;
                         }
                     } else {
-                        this.activateSpecial();
+                        this.activateSpecial('apple');
                         break;
                     }
                 } else if (food.y > height) {
@@ -126,6 +184,13 @@
 
     FoodGame.LEVELS = LEVELS;
     FoodGame.GROUPS = GROUPS;
+    FoodGame.BELLY_MAX = BELLY_MAX;
+    FoodGame.BELLY_GAIN = BELLY_GAIN;
+    FoodGame.BELLY_SHRINK_HEALTHY = BELLY_SHRINK_HEALTHY;
+    FoodGame.BELLY_SHRINK_VARIED = BELLY_SHRINK_VARIED;
+    FoodGame.BELLY_SHRINK_PLATE = BELLY_SHRINK_PLATE;
+    FoodGame.BELLY_SHRINK_SPECIAL = BELLY_SHRINK_SPECIAL;
+    FoodGame.POWER_MAX = POWER_MAX;
     if (typeof module !== 'undefined' && module.exports) module.exports = FoodGame;
     else root.FoodGame = FoodGame;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
