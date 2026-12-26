@@ -1,157 +1,400 @@
-* {
-    box-sizing: border-box;
+:root {
+    color-scheme: light;
+    --ink: #48163d;
+    --deep: #6b2056;
+    --pink: #f784bb;
+    --cream: #fff3d8;
+    --line: #70234f;
+    font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
-html, body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
-    background: #171717;
-    color: #fff;
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+        radial-gradient(ellipse at 12% 0%, #ffe1ec 0, transparent 38%),
+        radial-gradient(ellipse at 90% 85%, #f9b5d4 0, transparent 42%),
+        #f7a8cc;
 }
 
-#gameBar {
-    min-height: 60px;
-    padding: 5px 20px;
-    background: #333;
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .21;
+    background-image: radial-gradient(#8c386c 1px, transparent 1px);
+    background-size: 15px 15px;
+    z-index: -1;
+}
+
+.page {
+    width: min(1120px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 22px 0 28px;
+}
+
+.topbar, .brand, .edition, .actions, .game-heading, .game-actions, .hud, .game-footer, #plateProgress {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+}
+
+.topbar {
+    justify-content: space-between;
+    margin-bottom: 20px;
     gap: 12px;
 }
 
-#livesAndScore, #trainerContainer {
-    display: flex;
-    align-items: center;
+.brand {
     gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 19px;
+    line-height: 1;
 }
 
-#livesAndScore {
-    flex-wrap: wrap;
-    font-size: 15px;
+.brand small {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    letter-spacing: .22em;
 }
 
-#score {
-    white-space: nowrap;
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    color: var(--cream);
+    background: linear-gradient(#f579b4, #c73c82);
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 #ffcde5;
+    font: 900 18px/1 "Arial Black", Arial, sans-serif;
 }
 
-#gameLogo {
-    margin: 0;
-    font-size: 20px;
-    text-align: center;
+.edition, .eyebrow, .art-label, .camera-note, .feature-number, .hud, #plateProgress {
+    font-weight: 900;
+    letter-spacing: .07em;
+}
+
+.edition {
+    gap: 8px;
+    border: 2px solid #a34a7b;
+    border-radius: 30px;
+    padding: 7px 12px;
+    background: #ffdaea;
+    font-size: 12px;
     text-transform: uppercase;
 }
 
-#trainerContainer {
-    justify-content: flex-end;
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #d33f86;
+    box-shadow: 0 0 0 3px #f7b2d1;
 }
 
-#trainerImg {
-    width: 50px;
-    height: 50px;
+.hero {
+    display: grid;
+    grid-template-columns: 1.04fr .96fr;
+    min-height: clamp(390px, 57vh, 530px);
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    border-radius: 30px;
+    background: linear-gradient(135deg, #ffd8e9, #f8a5ce 65%, #ed78b0);
+    box-shadow: 0 9px 0 var(--ink), 0 18px 28px #70204c32;
+    isolation: isolate;
 }
 
-#trainerText:not(:empty) {
-    max-width: 180px;
-    padding: 5px 10px;
-    border-radius: 10px;
-    background: #fff;
-    color: #111;
-    text-align: center;
+.hero-copy {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    padding: clamp(24px, 4vw, 55px);
+    padding-right: 8px;
 }
 
-main {
-    padding: 16px;
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border: 1.5px solid #a34a7b;
+    border-radius: 20px;
+    background: #ffe3ed;
+    color: #72264f;
+    font-size: 11px;
 }
 
-#cameraControls {
-    max-width: 640px;
-    margin: 0 auto 12px;
+.pixel-icon { color: #c33c82; font-size: 16px; }
+
+#homeTitle {
+    margin: 18px 0 20px;
+    color: var(--cream);
+    font: 900 clamp(58px, 7.4vw, 105px)/.86 "Arial Black", Impact, Arial, sans-serif;
+    letter-spacing: -.075em;
+    -webkit-text-stroke: 2px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 5px 0 #a83275, 0 9px 0 var(--ink), 0 13px 0 #48163d38;
+}
+
+#homeTitle span { color: #fff1bd; }
+
+.hero-copy p {
+    max-width: 420px;
+    margin: 0 0 24px;
+    font-size: clamp(16px, 1.65vw, 21px);
+    line-height: 1.45;
+    font-weight: 700;
+}
+
+.actions, .game-actions { flex-wrap: wrap; gap: 12px; }
+
+.arcade-button {
+    border: 2px solid var(--ink);
+    border-radius: 13px;
+    padding: 11px 17px;
+    color: var(--ink);
+    font: 900 15px/1.2 "Trebuchet MS", Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 #ffffff9c;
+    transition: transform .12s, box-shadow .12s, filter .12s;
+}
+
+.arcade-button.primary { background: linear-gradient(#ff9bc8, #e34f99); }
+.arcade-button.secondary { background: linear-gradient(#fff5dc, #ffd4c3); }
+.arcade-button:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-2px); }
+.arcade-button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.arcade-button:focus-visible, .brand:focus-visible { outline: 3px solid #6c2aa1; outline-offset: 4px; }
+.arcade-button:disabled { opacity: .55; cursor: default; }
+.primary span { margin-right: 5px; font-size: 12px; }
+
+.camera-note {
+    margin-top: 20px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #743259;
+}
+.camera-note button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.camera-note button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.hero-art {
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 52% 42%, #ffe0ee 0, #ffbad9 33%, transparent 65%),
+        repeating-linear-gradient(145deg, #ffffff20 0 12px, transparent 12px 26px);
+}
+
+.art-orbit {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 76%;
+    aspect-ratio: 1;
+    border: 2px solid #f273b18c;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.orbit-two { width: 94%; border-style: dashed; opacity: .7; }
+.donut { position: absolute; object-fit: contain; filter: drop-shadow(0 12px 8px #76234c32); }
+.donut-main {
+    width: 82%;
+    left: 7%;
+    top: 23%;
+    z-index: 2;
+    transform: rotate(-12deg);
+    animation: float-main 5s ease-in-out infinite;
+}
+
+.donut-back {
+    width: 47%;
+    right: -2%;
+    top: 5%;
+    z-index: 1;
+    transform: rotate(20deg);
+    animation: float-back 6s ease-in-out infinite;
+}
+
+.spark {
+    position: absolute;
+    color: #fff2bd;
+    text-shadow: 1px 2px 0 #b54d80;
+    animation: twinkle 2.8s ease-in-out infinite;
+}
+
+.spark-a { left: 9%; top: 16%; font-size: 36px; }
+.spark-b { right: 7%; top: 51%; font-size: 32px; animation-delay: -.8s; }
+.spark-c { left: 16%; bottom: 12%; font-size: 23px; animation-delay: -1.5s; }
+.spark-d { right: 32%; top: 8%; font-size: 24px; animation-delay: -1s; }
+.art-label {
+    position: absolute;
+    bottom: 8%;
+    right: 10%;
+    padding: 6px 11px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--cream);
+    box-shadow: 0 3px 0 var(--line);
+    transform: rotate(-5deg);
+    font-size: 11px;
+}
+
+@keyframes float-main {
+    0%, 100% { transform: translateY(0) rotate(-12deg); }
+    50% { transform: translateY(-12px) rotate(-8deg); }
+}
+@keyframes float-back {
+    0%, 100% { transform: translateY(0) rotate(20deg); }
+    50% { transform: translateY(9px) rotate(25deg); }
+}
+@keyframes twinkle { 50% { opacity: .45; transform: scale(.8); } }
+
+.feature-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 27px;
+}
+
+.feature {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-height: 78px;
+    padding: 12px 15px;
+    border: 2px solid #a64b7e;
+    border-radius: 16px;
+    background: #ffdaea;
+    box-shadow: 0 4px 0 #a64b7e;
 }
 
-#cameraStatus {
-    margin: 0;
+.feature-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 39px;
+    height: 39px;
+    border-radius: 10px;
+    background: #f5a1c8;
+    border: 1.5px solid #a64b7e;
     font-size: 14px;
 }
+.feature strong, .feature small { display: block; }
+.feature small { margin-top: 3px; color: #703657; font-size: 12px; line-height: 1.3; }
 
-#gameCanvas {
-    width: min(100%, 640px);
+#gameView {
+    width: min(100%, 960px, max(320px, calc((100dvh - 245px) * 1.3333)));
     margin: 0 auto;
 }
-
-canvas {
-    display: block;
-    width: 100% !important;
-    height: auto !important;
+.game-heading { justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.game-heading h2 { margin: 4px 0 0; font-size: clamp(20px, 3vw, 32px); }
+.game-frame {
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    background: #31162b;
+    box-shadow: 0 6px 0 var(--ink);
 }
-
-button {
-    padding: 10px 16px;
-    border: 0;
-    border-radius: 5px;
-    background: #287c30;
-    color: #fff;
-    font: inherit;
-    cursor: pointer;
+.hud {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    color: var(--cream);
+    background: var(--ink);
+    font-size: 13px;
 }
-
-button:hover {
-    background: #216529;
+#gameCanvas { width: 100%; line-height: 0; }
+#gameCanvas canvas { display: block; width: 100% !important; height: auto !important; }
+.game-footer { flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+#plateProgress { flex-wrap: wrap; gap: 5px; font-size: 11px; }
+#plateProgress span {
+    padding: 5px 8px;
+    border: 1px solid #a64b7e;
+    border-radius: 20px;
+    background: #ffd9e8;
 }
+#plateProgress .collected { background: #c5f1c5; border-color: #4a8556; color: #235a31; }
+#cameraStatus, #trainerText { margin: 0; font-size: 13px; font-weight: 700; }
 
-button:focus-visible {
-    outline: 3px solid #ffd700;
-    outline-offset: 3px;
+.panel {
+    max-width: min(460px, calc(100vw - 32px));
+    padding: 24px;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    color: var(--ink);
+    background: #ffdeeb;
+    box-shadow: 0 7px 0 var(--ink);
 }
-
-#gameOverContainer {
+.panel h2 { margin: 0 0 12px; }
+.panel li { margin: 8px 0; line-height: 1.4; }
+.panel::backdrop { background: #40102d9c; }
+.overlay {
     position: fixed;
     inset: 0;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 10;
+    display: grid;
+    place-items: center;
+    background: #40102d9c;
+    z-index: 5;
 }
 
-#gameOverContainer.visible {
-    display: flex;
+@media (max-width: 760px) {
+    .page { width: min(100% - 24px, 560px); padding-top: 14px; }
+    .topbar { margin-bottom: 14px; }
+    .hero { grid-template-columns: 1fr; min-height: 0; border-radius: 22px; }
+    .hero-copy { padding: 24px 24px 4px; }
+    #homeTitle { font-size: clamp(58px, 15vw, 92px); }
+    .hero-art { min-height: 0; height: clamp(210px, 55vw, 310px); }
+    .donut-main { width: min(68%, 330px); left: 15%; top: 4%; }
+    .donut-back { width: 37%; right: 7%; top: 0; }
+    .art-orbit { width: 50%; }
+    .orbit-two { width: 64%; }
+    .feature-row { grid-template-columns: 1fr; gap: 9px; margin-top: 22px; }
+    .feature { min-height: 58px; }
+    .game-heading { align-items: flex-start; }
+    .game-actions { gap: 6px; }
+    .game-actions .arcade-button { padding: 8px 10px; font-size: 12px; }
+    .hud { padding: 8px; font-size: 11px; }
 }
 
-#gameOverMessage {
-    width: min(90%, 420px);
-    padding: 24px;
-    border-radius: 10px;
-    background: #222;
-    text-align: center;
+@media (min-width: 761px) and (max-height: 800px) {
+    .page { padding-top: 14px; padding-bottom: 16px; }
+    .topbar { margin-bottom: 14px; }
+    .hero { min-height: min(52vh, 430px); }
+    .hero-copy { padding: clamp(22px, 3vw, 40px); padding-right: 8px; }
+    #homeTitle { font-size: clamp(56px, 6.7vw, 92px); margin: 14px 0 16px; }
+    .hero-copy p { font-size: clamp(16px, 1.5vw, 19px); margin-bottom: 18px; }
+    .camera-note { margin-top: 14px; }
+    .hero-art { min-height: 300px; }
+    .feature-row { margin-top: 22px; }
+    .feature { min-height: 68px; }
 }
 
-@media (max-width: 600px) {
-    #gameBar {
-        padding: 8px;
-        flex-wrap: wrap;
+@media (min-width: 761px) {
+    .page:has(#homeView:not([hidden])) {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
+}
 
-    #gameLogo {
-        order: -1;
-        width: 100%;
-    }
-
-    #trainerImg {
-        width: 36px;
-        height: 36px;
-    }
-
-    main {
-        padding: 8px;
-    }
-
-    #cameraControls {
-        flex-wrap: wrap;
-    }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

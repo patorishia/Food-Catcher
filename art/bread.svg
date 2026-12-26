@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="crust" x2=".2" y2="1"><stop stop-color="#f9c46c"/><stop offset=".6" stop-color="#bd6932"/><stop offset="1" stop-color="#88451e"/></linearGradient>
+    <linearGradient id="crumb" x2=".8" y2="1"><stop stop-color="#ffe2a0"/><stop offset="1" stop-color="#d89a50"/></linearGradient>
+  </defs>
+  <ellipse cx="50" cy="86" rx="38" ry="7" fill="#35162c" opacity=".22"/>
+  <path d="M18 45 C8 37 17 20 35 15 C51 9 72 15 80 25 C91 36 83 44 80 49 L82 74 Q80 85 68 86 L29 82 Q19 81 19 72Z"
+    fill="url(#crust)" stroke="#874720" stroke-width="3"/>
+  <path d="M24 43 C16 35 24 24 39 20 C54 16 70 21 76 29 Q84 39 73 47 L75 72 Q74 79 65 79 L31 76 Q25 75 25 68Z"
+    fill="url(#crumb)" stroke="#e6ac63" stroke-width="2"/>
+  <g fill="#b77c40" opacity=".7">
+    <ellipse cx="39" cy="36" rx="3" ry="2"/><ellipse cx="60" cy="31" rx="2" ry="3"/>
+    <ellipse cx="50" cy="48" rx="3" ry="2"/><ellipse cx="34" cy="56" rx="2" ry="3"/>
+    <ellipse cx="63" cy="61" rx="3" ry="2"/><ellipse cx="46" cy="68" rx="2" ry="2"/>
+  </g>
+</svg>

@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Food Catcher Game</title>
+    <meta name="theme-color" content="#f6a8cf">
+    <title>Food Catcher · Arcade</title>
+    <link rel="icon" href="art/donut-pink.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
     <script defer src="p5.js"></script>
     <script defer src="p5.sound.min.js"></script>
@@ -12,31 +14,96 @@
     <script defer src="sketch.js"></script>
 </head>
 <body>
-    <header id="gameBar">
-        <div id="livesAndScore">
-            <div id="lives">LIVES: ❤️❤️❤️</div>
-            <div id="score">SCORE: 0 XP</div>
-        </div>
-        <h1 id="gameLogo">Food Catcher</h1>
-        <div id="trainerContainer">
-            <div id="trainerText" aria-live="polite"></div>
-            <img id="trainerImg" src="images/trainer.png" alt="">
-        </div>
-    </header>
-    <main>
-        <section id="cameraControls" aria-label="Camera controls">
-            <button id="cameraButton" type="button">Enable camera</button>
-            <p id="cameraStatus" role="status">Enable your camera to play. Move your nose into the green zone to start.</p>
-        </section>
-        <div id="gameCanvas"></div>
-        <section id="gameOverContainer" role="dialog" aria-modal="true" aria-labelledby="finalScoreMessage">
-            <div id="gameOverMessage">
-                <h2 id="finalScoreMessage">Game Over</h2>
-                <p id="finalScore"></p>
-                <p id="highScore"></p>
-                <button id="restartButton" type="button">Play Again</button>
+    <div class="page">
+        <header class="topbar">
+            <a class="brand" href="#" id="brandLink" aria-label="Food Catcher, início">
+                <span class="brand-mark" aria-hidden="true">FC</span>
+                <span>Food Catcher <small>ARCADE</small></span>
+            </a>
+            <span class="edition"><span class="status-dot"></span> Edição arcade</span>
+        </header>
+
+        <main>
+            <section id="homeView" aria-labelledby="homeTitle">
+                <div class="hero">
+                    <div class="hero-copy">
+                        <div class="eyebrow"><span class="pixel-icon">✦</span> JOGO DE MOVIMENTO</div>
+                        <h1 id="homeTitle">FOOD<br><span>CATCHER</span></h1>
+                        <p>Apanha alimentos, completa pratos equilibrados e sobe de nível com o teu nariz.</p>
+                        <div class="actions">
+                            <button id="playButton" class="arcade-button primary" type="button"><span aria-hidden="true">▶</span> Jogar agora</button>
+                            <button id="howButton" class="arcade-button secondary" type="button">Como jogar</button>
+                        </div>
+                        <div class="camera-note"><span aria-hidden="true">◉</span> Câmara ou <button id="keyboardButton" type="button">teclado</button></div>
+                    </div>
+                    <div class="hero-art" aria-hidden="true">
+                        <div class="art-orbit orbit-one"></div>
+                        <div class="art-orbit orbit-two"></div>
+                        <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span>
+                        <span class="spark spark-c">✦</span><span class="spark spark-d">✧</span>
+                        <img class="donut donut-back" src="art/donut-cocoa.svg" alt="">
+                        <img class="donut donut-main" src="art/donut-pink.svg" alt="">
+                        <span class="art-label">★ ARCADE MIX ★</span>
+                    </div>
+                </div>
+                <div class="feature-row" aria-label="Destaques do jogo">
+                    <div class="feature"><span class="feature-number">01</span><div><strong>Move o nariz</strong><small>Controla o jogo com a câmara</small></div></div>
+                    <div class="feature"><span class="feature-number">02</span><div><strong>Completa pratos</strong><small>Combina quatro grupos de alimentos</small></div></div>
+                    <div class="feature"><span class="feature-number">03</span><div><strong>Sobe de nível</strong><small>Quatro desafios progressivos</small></div></div>
+                </div>
+            </section>
+
+            <section id="gameView" hidden aria-label="Área de jogo">
+                <div class="game-heading">
+                    <div><div class="eyebrow">FOOD CATCHER</div><h2 id="levelTitle">Nível 1</h2></div>
+                    <div class="game-actions">
+                        <button id="pauseButton" class="arcade-button secondary" type="button" disabled>Pausa</button>
+                        <button id="homeButton" class="arcade-button secondary" type="button">Menu</button>
+                    </div>
+                </div>
+                <div class="game-frame">
+                    <div class="hud">
+                        <div id="lives">Vidas: 3</div>
+                        <div id="score">Pontos: 0</div>
+                        <div id="plateCount">Pratos: 0</div>
+                    </div>
+                    <div id="gameCanvas"></div>
+                </div>
+                <div class="game-footer">
+                    <div id="plateProgress" aria-label="Progresso do prato">
+                        <span data-group="0">Fruta</span><span data-group="1">Vegetais</span>
+                        <span data-group="2">Proteína</span><span data-group="3">Cereais</span>
+                    </div>
+                    <p id="cameraStatus" role="status">A preparar a câmara…</p>
+                    <button id="cameraButton" class="arcade-button primary" type="button" hidden>Tentar novamente</button>
+                    <p id="trainerText" aria-live="polite"></p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="howDialog" class="panel">
+        <h2>Como jogar</h2>
+        <p>Ativa a câmara e coloca o nariz na zona iluminada durante três segundos para começar.</p>
+        <ol>
+            <li>Move ligeiramente a cabeça para apanhar fruta, vegetais, proteína e cereais.</li>
+            <li>Completa os quatro grupos para ganhar 4 pontos de bónus e iniciar um novo prato.</li>
+            <li>Evita os extras que caem para conservar as três vidas. A maçã dourada ativa uma chuva de alimentos.</li>
+            <li>Ganha pontos para avançar pelos quatro níveis. Podes pausar a qualquer momento.</li>
+            <li>Se preferires, usa as setas ou WASD no modo teclado.</li>
+        </ol>
+        <button id="closeHow" class="arcade-button primary" type="button">Entendido</button>
+    </dialog>
+
+    <section id="gameOverContainer" class="overlay" role="dialog" aria-modal="true" aria-labelledby="finalScoreMessage" hidden>
+        <div class="panel">
+            <h2 id="finalScoreMessage">Fim do jogo</h2>
+            <p id="finalScore"></p><p id="highScore"></p>
+            <div class="actions">
+                <button id="restartButton" class="arcade-button primary" type="button">Jogar outra vez</button>
+                <button id="overHomeButton" class="arcade-button secondary" type="button">Menu</button>
             </div>
-        </section>
-    </main>
+        </div>
+    </section>
 </body>
 </html>
