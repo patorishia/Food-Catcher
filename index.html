@@ -20,7 +20,39 @@
                 <span class="brand-mark" aria-hidden="true">FC</span>
                 <span>Food Catcher <small>ARCADE</small></span>
             </a>
-            <span class="edition"><span class="status-dot"></span> Edição arcade</span>
+            <div class="topbar-right">
+                <span class="edition"><span class="status-dot"></span> Edição arcade</span>
+                <div class="settings-wrap">
+                    <button id="soundSettingsButton" class="gear-button" type="button" aria-label="Definições de som" aria-expanded="false" aria-controls="soundSettingsPanel" title="Definições de som">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3.2"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                    <div id="soundSettingsPanel" class="settings-panel" role="dialog" aria-label="Definições de som" hidden>
+                        <h3>Definições de som</h3>
+                        <label class="setting-row">
+                            <span>Música de fundo</span>
+                            <input id="musicToggle" type="checkbox" checked>
+                        </label>
+                        <label class="slider-row">
+                            <span>Volume música</span>
+                            <input id="musicVolume" type="range" min="0" max="100" value="45">
+                            <output id="musicVolumeOut">45%</output>
+                        </label>
+                        <label class="setting-row">
+                            <span>Efeitos sonoros</span>
+                            <input id="sfxToggle" type="checkbox" checked>
+                        </label>
+                        <label class="slider-row">
+                            <span>Volume efeitos</span>
+                            <input id="sfxVolume" type="range" min="0" max="100" value="75">
+                            <output id="sfxVolumeOut">75%</output>
+                        </label>
+                        <button id="muteAllButton" class="arcade-button secondary mute-btn" type="button">Silenciar tudo</button>
+                    </div>
+                </div>
+            </div>
         </header>
 
         <main>
@@ -114,7 +146,6 @@
     <section id="gameOverContainer" class="overlay" role="dialog" aria-modal="true" aria-labelledby="finalScoreMessage" hidden>
         <div class="panel">
             <h2 id="finalScoreMessage">O balão rebentou!</h2>
-            <p id="gameOverSubtitle" class="over-subtitle">Explosão de confetes e estrelas ✨</p>
             <p id="finalScore"></p><p id="highScore"></p>
             <div class="actions">
                 <button id="restartButton" class="arcade-button primary" type="button">Jogar outra vez</button>

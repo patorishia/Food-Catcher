@@ -46,6 +46,18 @@ let particles = [];
 let shockwaves = [];
 let reducedMotion = false;
 
+// Sound settings & retro chiptune background music loop
+let soundSettings = {
+    musicEnabled: true,
+    musicVolume: 0.45,
+    sfxEnabled: true,
+    sfxVolume: 0.75
+};
+let bgmTimer = null;
+let bgmStep = 0;
+let bgmGainNode = null;
+let bgmActive = false;
+
 function preload() {
     healthyImages = [
         loadImage('images/apple.png'), loadImage('images/broccoli.png'),
@@ -71,12 +83,17 @@ function setup() {
         'pauseButton', 'homeButton', 'overHomeButton', 'cameraButton', 'cameraStatus',
         'bellyTrack', 'bellyFill', 'bellyValue', 'powerTrack', 'powerFill', 'powerValue',
         'score', 'plateCount', 'plateProgress', 'levelTitle', 'trainerText',
-        'gameOverContainer', 'finalScoreMessage', 'gameOverSubtitle', 'finalScore', 'highScore', 'restartButton'
+        'gameOverContainer', 'finalScoreMessage', 'finalScore', 'highScore', 'restartButton',
+        'soundSettingsButton', 'soundSettingsPanel', 'musicToggle', 'musicVolume', 'musicVolumeOut',
+        'sfxToggle', 'sfxVolume', 'sfxVolumeOut', 'muteAllButton'
     ].map(id => [id, document.getElementById(id)]));
     try {
         const saved = Number(localStorage.getItem('highScore'));
         if (Number.isFinite(saved) && saved > 0) highScore = Math.floor(saved);
     } catch (_) { /* O armazenamento pode estar indisponível. */ }
+    loadSoundSettings();
+    setupSoundSettingsUi();
+    applySoundVolumes();
     game = new FoodGame(Math.random, handleGameEvent);
     ui.playButton.addEventListener('click', () => enterGame(false));
     ui.keyboardButton.addEventListener('click', () => enterGame(true));
@@ -88,9 +105,17 @@ function setup() {
     ui.cameraButton.addEventListener('click', startCamera);
     ui.pauseButton.addEventListener('click', togglePause);
     ui.restartButton.addEventListener('click', restartGame);
-    window.addEventListener('pagehide', stopCamera);
+    window.addEventListener('pagehide', () => {
+        stopBgMusic();
+        stopCamera();
+    });
     window.addEventListener('keydown', event => {
         const key = event.key.toLowerCase();
+        if (key === 'escape' && ui.soundSettingsPanel && !ui.soundSettingsPanel.hidden) {
+            toggleSoundSettings(false);
+            ui.soundSettingsButton.focus();
+            return;
+        }
         if (inGame && keyboardMode && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(key)) {
             event.preventDefault();
             heldKeys.add(key);
@@ -112,7 +137,9 @@ function setup() {
 function enterGame(useKeyboard) {
     inGame = true;
     keyboardMode = useKeyboard;
-    if (typeof userStartAudio === 'function') Promise.resolve(userStartAudio()).catch(() => {});
+    if (typeof userStartAudio === 'function') {
+        Promise.resolve(userStartAudio()).then(() => syncAudioState()).catch(() => {});
+    }
     keyboardPose = { x: WIDTH / 2, y: 175 };
     keyboardVelocityX = 0;
     resetVisualState();
@@ -1113,9 +1140,250 @@ function flash(message, duration = 1800) {
     ui.trainerText.textContent = message;
 }
 
+function loadSoundSettings() {
+    try {
+        const raw = localStorage.getItem('soundSettings');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.musicEnabled === 'boolean') soundSettings.musicEnabled = parsed.musicEnabled;
+        if (typeof parsed.sfxEnabled === 'boolean') soundSettings.sfxEnabled = parsed.sfxEnabled;
+        if (Number.isFinite(parsed.musicVolume)) soundSettings.musicVolume = clamp(parsed.musicVolume, 0, 1);
+        if (Number.isFinite(parsed.sfxVolume)) soundSettings.sfxVolume = clamp(parsed.sfxVolume, 0, 1);
+    } catch (_) { /* O armazenamento pode estar indisponível. */ }
+}
+
+function saveSoundSettings() {
+    try {
+        localStorage.setItem('soundSettings', JSON.stringify(soundSettings));
+    } catch (_) { /* O armazenamento pode estar indisponível. */ }
+}
+
+function setupSoundSettingsUi() {
+    if (!ui.soundSettingsButton || !ui.soundSettingsPanel) return;
+
+    syncSoundSettingsUi();
+
+    ui.soundSettingsButton.addEventListener('click', event => {
+        event.stopPropagation();
+        if (typeof userStartAudio === 'function') Promise.resolve(userStartAudio()).catch(() => {});
+        const isOpen = !ui.soundSettingsPanel.hidden;
+        toggleSoundSettings(!isOpen);
+    });
+
+    ui.soundSettingsPanel.addEventListener('click', event => event.stopPropagation());
+    document.addEventListener('click', () => {
+        if (!ui.soundSettingsPanel.hidden) toggleSoundSettings(false);
+    });
+
+    ui.musicToggle.addEventListener('change', () => {
+        soundSettings.musicEnabled = ui.musicToggle.checked;
+        saveSoundSettings();
+        applySoundVolumes();
+        syncAudioState();
+        syncSoundSettingsUi();
+    });
+
+    ui.musicVolume.addEventListener('input', () => {
+        soundSettings.musicVolume = Number(ui.musicVolume.value) / 100;
+        if (soundSettings.musicVolume > 0 && !soundSettings.musicEnabled) soundSettings.musicEnabled = true;
+        saveSoundSettings();
+        applySoundVolumes();
+        syncAudioState();
+        syncSoundSettingsUi();
+    });
+
+    ui.sfxToggle.addEventListener('change', () => {
+        soundSettings.sfxEnabled = ui.sfxToggle.checked;
+        saveSoundSettings();
+        applySoundVolumes();
+        syncSoundSettingsUi();
+    });
+
+    ui.sfxVolume.addEventListener('input', () => {
+        soundSettings.sfxVolume = Number(ui.sfxVolume.value) / 100;
+        if (soundSettings.sfxVolume > 0 && !soundSettings.sfxEnabled) soundSettings.sfxEnabled = true;
+        saveSoundSettings();
+        applySoundVolumes();
+        syncSoundSettingsUi();
+    });
+
+    ui.muteAllButton.addEventListener('click', () => {
+        const allMuted = (!soundSettings.musicEnabled || soundSettings.musicVolume === 0)
+            && (!soundSettings.sfxEnabled || soundSettings.sfxVolume === 0);
+        if (allMuted) {
+            soundSettings.musicEnabled = true;
+            soundSettings.sfxEnabled = true;
+            if (soundSettings.musicVolume === 0) soundSettings.musicVolume = 0.45;
+            if (soundSettings.sfxVolume === 0) soundSettings.sfxVolume = 0.75;
+        } else {
+            soundSettings.musicEnabled = false;
+            soundSettings.sfxEnabled = false;
+        }
+        saveSoundSettings();
+        applySoundVolumes();
+        syncAudioState();
+        syncSoundSettingsUi();
+    });
+}
+
+function toggleSoundSettings(open) {
+    ui.soundSettingsPanel.hidden = !open;
+    ui.soundSettingsButton.setAttribute('aria-expanded', String(open));
+}
+
+function syncSoundSettingsUi() {
+    if (!ui.musicToggle) return;
+    const musicPct = Math.round(soundSettings.musicVolume * 100);
+    const sfxPct = Math.round(soundSettings.sfxVolume * 100);
+    ui.musicToggle.checked = soundSettings.musicEnabled;
+    ui.musicVolume.value = String(musicPct);
+    ui.musicVolumeOut.textContent = musicPct + '%';
+    ui.sfxToggle.checked = soundSettings.sfxEnabled;
+    ui.sfxVolume.value = String(sfxPct);
+    ui.sfxVolumeOut.textContent = sfxPct + '%';
+
+    const allMuted = (!soundSettings.musicEnabled || soundSettings.musicVolume === 0)
+        && (!soundSettings.sfxEnabled || soundSettings.sfxVolume === 0);
+    ui.muteAllButton.textContent = allMuted ? 'Ativar som' : 'Silenciar tudo';
+    ui.soundSettingsButton.classList.toggle('muted', allMuted);
+}
+
+function applySoundVolumes() {
+    const sfxVol = soundSettings.sfxEnabled ? soundSettings.sfxVolume : 0;
+    const musicVol = soundSettings.musicEnabled ? soundSettings.musicVolume : 0;
+    ['healthy', 'hurt', 'over', 'special'].forEach(name => {
+        if (sounds[name]?.setVolume) sounds[name].setVolume(sfxVol);
+    });
+    if (sounds.music?.setVolume) sounds.music.setVolume(musicVol * 0.65);
+    if (bgmGainNode) {
+        try {
+            const ctx = getAudioContext();
+            bgmGainNode.gain.setTargetAtTime(musicVol * 0.16, ctx.currentTime, 0.04);
+        } catch (_) { /* Ignorar se AudioContext ainda não iniciou. */ }
+    }
+}
+
 function playSound(name) {
+    if (!soundSettings.sfxEnabled || soundSettings.sfxVolume <= 0) return;
     if (sounds[name] && typeof getAudioContext === 'function' && getAudioContext().state === 'running') {
+        if (sounds[name].setVolume) sounds[name].setVolume(soundSettings.sfxVolume);
         sounds[name].play();
+    }
+}
+
+// Upbeat pink-arcade chiptune loop (C major / F / G / Am)
+const BGM_MELODY = [
+    523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+    523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 0,
+    698.46, 880.00, 1046.50, 880.00, 783.99, 698.46, 659.25, 587.33,
+    783.99, 659.25, 587.33, 493.88, 523.25, 0, 659.25, 0
+];
+const BGM_BASS = [
+    130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+    130.81, 0, 196.00, 0, 164.81, 0, 196.00, 0,
+    174.61, 0, 220.00, 0, 174.61, 0, 146.83, 0,
+    196.00, 0, 146.83, 0, 130.81, 0, 196.00, 0
+];
+
+function startBgMusic() {
+    if (bgmActive || !soundSettings.musicEnabled || soundSettings.musicVolume <= 0) return;
+    if (typeof getAudioContext !== 'function') return;
+    const ctx = getAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
+
+    if (!bgmGainNode) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1850;
+        bgmGainNode = ctx.createGain();
+        bgmGainNode.gain.value = soundSettings.musicVolume * 0.16;
+        bgmGainNode.connect(filter);
+        filter.connect(ctx.destination);
+    } else {
+        bgmGainNode.gain.setTargetAtTime(soundSettings.musicVolume * 0.16, ctx.currentTime, 0.04);
+    }
+
+    bgmActive = true;
+    scheduleNextBgmStep();
+}
+
+function scheduleNextBgmStep() {
+    if (!bgmActive) return;
+    if (!inGame || paused || game.state !== 'playing' || game.specialLeft > 0 || !soundSettings.musicEnabled || soundSettings.musicVolume <= 0) {
+        stopBgMusic();
+        return;
+    }
+    const ctx = typeof getAudioContext === 'function' ? getAudioContext() : null;
+    if (!ctx || ctx.state !== 'running') {
+        stopBgMusic();
+        return;
+    }
+
+    const now = ctx.currentTime;
+    const bpm = 124 + Math.min(game.level, 3) * 6;
+    const stepSec = 60 / bpm / 2;
+    const idx = bgmStep % BGM_MELODY.length;
+    const leadFreq = BGM_MELODY[idx];
+    const bassFreq = BGM_BASS[idx];
+
+    if (leadFreq > 0) {
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = idx % 4 === 0 ? 'square' : 'triangle';
+        osc.frequency.setValueAtTime(leadFreq, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.28, now + 0.015);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + stepSec * 0.88);
+        osc.connect(env);
+        env.connect(bgmGainNode);
+        osc.start(now);
+        osc.stop(now + stepSec * 0.92);
+    }
+
+    if (bassFreq > 0) {
+        const bass = ctx.createOscillator();
+        const env = ctx.createGain();
+        bass.type = 'triangle';
+        bass.frequency.setValueAtTime(bassFreq, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.42, now + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + stepSec * 1.4);
+        bass.connect(env);
+        env.connect(bgmGainNode);
+        bass.start(now);
+        bass.stop(now + stepSec * 1.45);
+    }
+
+    bgmStep = (bgmStep + 1) % BGM_MELODY.length;
+    bgmTimer = setTimeout(scheduleNextBgmStep, stepSec * 1000);
+}
+
+function stopBgMusic() {
+    bgmActive = false;
+    clearTimeout(bgmTimer);
+    bgmTimer = null;
+}
+
+function syncAudioState() {
+    const canPlayMusic = inGame && !paused && game?.state === 'playing'
+        && soundSettings.musicEnabled && soundSettings.musicVolume > 0;
+    const audioRunning = typeof getAudioContext === 'function' && getAudioContext().state === 'running';
+
+    if (!canPlayMusic || !audioRunning) {
+        stopBgMusic();
+        sounds.music?.stop();
+        return;
+    }
+
+    if (game.specialLeft > 0) {
+        stopBgMusic();
+        if (sounds.music && !sounds.music.isPlaying()) {
+            if (sounds.music.setVolume) sounds.music.setVolume(soundSettings.musicVolume * 0.65);
+            sounds.music.loop();
+        }
+    } else {
+        sounds.music?.stop();
+        startBgMusic();
     }
 }
 
@@ -1158,7 +1426,6 @@ function showGameOverModal() {
     highScore = Math.max(highScore, game.score);
     try { localStorage.setItem('highScore', String(highScore)); } catch (_) { /* Sem armazenamento. */ }
     ui.finalScoreMessage.textContent = 'O balão rebentou!';
-    ui.gameOverSubtitle.textContent = 'Explosão de confetes e estrelas ✨';
     ui.finalScore.textContent = 'Pontos: ' + game.score + ' · Pratos: ' + game.platesCompleted + ' · Nível ' + (game.level + 1);
     ui.highScore.textContent = 'Recorde: ' + highScore;
     ui.gameOverContainer.hidden = false;
@@ -1169,9 +1436,11 @@ function showGameOverModal() {
 function handleGameEvent(event, detail = {}) {
     const now = performance.now();
     if (event === 'start') {
+        bgmStep = 0;
         ui.cameraStatus.textContent = keyboardMode
             ? 'Setas/WASD para mover · Espaço/E ativa o poder quando cheio.'
             : 'Desloca-te e usa o nariz! Levanta os braços para o poder.';
+        syncAudioState();
     } else if (event === 'healthy') {
         playSound('healthy');
         if (detail.shrank > 0 || game.belly > 0) {
@@ -1213,15 +1482,14 @@ function handleGameEvent(event, detail = {}) {
             bellyGlowStrong = true;
             bellyGlowUntil = now + 950;
         }
-        if (sounds.music && !sounds.music.isPlaying() && typeof getAudioContext === 'function' && getAudioContext().state === 'running') {
-            sounds.music.loop();
-        }
+        syncAudioState();
         flash(detail.source === 'arms' ? 'Poder dos braços! Chuva dourada ★' : 'Maçã dourada! Chuva de saúde ★', 1700);
         syncHud();
     } else if (event === 'specialEnd') {
-        sounds.music?.stop();
+        syncAudioState();
         syncHud();
     } else if (event === 'burst') {
+        stopBgMusic();
         sounds.music?.stop();
         playSound('healthy');
         playSound('over');
@@ -1232,8 +1500,9 @@ function handleGameEvent(event, detail = {}) {
         syncHud();
         flash('POP! Confetes e estrelas!', 1300);
     } else if (event === 'over') {
+        stopBgMusic();
         pendingGameOverAt = now + BURST_DELAY_MS;
-        ui.cameraStatus.textContent = 'A barriga-balão rebentou em confetes!';
+        ui.cameraStatus.textContent = 'A barriga-balão rebentou!';
     }
 }
 
@@ -1246,8 +1515,7 @@ function togglePause() {
         ? 'Setas/WASD para mover · Espaço/E ativa o poder quando cheio.'
         : game.state === 'ready' ? 'Fica de pé na zona iluminada durante três segundos.'
         : 'Desloca-te e usa o nariz! Levanta os braços para o poder.';
-    if (paused) sounds.music?.stop();
-    else if (game.specialLeft > 0 && typeof getAudioContext === 'function' && getAudioContext().state === 'running') sounds.music?.loop();
+    syncAudioState();
 }
 
 function resetVisualState() {
@@ -1274,6 +1542,7 @@ function resetVisualState() {
 }
 
 function restartGame() {
+    stopBgMusic();
     sounds.music?.stop();
     game.reset();
     resetVisualState();
@@ -1286,6 +1555,7 @@ function restartGame() {
 
 function goHome() {
     if (!inGame) return;
+    stopBgMusic();
     stopCamera();
     keyboardMode = false;
     heldKeys.clear();
