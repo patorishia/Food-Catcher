@@ -1,0 +1,141 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    margin-top: 60px; /* Push canvas down to avoid overlap with the game bar */
+    display: block;
+}
+
+#gameBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: #333;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    z-index: 1000; /* Keeps the game bar on top of other elements */
+    box-sizing: border-box;
+    padding: 0 20px;
+}
+
+#livesAndScore {
+    display: flex;
+    align-items: center;
+}
+
+#lives {
+    font-size: 15px;
+    margin-right: 10px;
+    min-width: 120px;
+    display: flex;
+    justify-content: space-between;
+}
+
+#score {
+    font-size: 15px;
+    min-width: 80px;
+    margin-right: 20px;
+    white-space: nowrap;
+}
+
+#gameLogo {
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    flex-grow: 1;
+}
+
+#trainerContainer {
+    align-items: right;
+    width: 260px;
+    display: flex;
+    justify-content: right;
+}
+
+#trainerImg {
+    width: 50px;
+    height: 50px;
+    margin-left: 5px;
+}
+
+#trainerText {
+    background: white;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 16px;
+    max-width: 180px;
+    width: 160px;
+    text-align: center;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    display: none;
+}
+
+#gameOverContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;  /* Use flexbox to center the content */
+    justify-content: center;  /* Centers content horizontally */
+    align-items: center;  /* Centers content vertically */
+    background-color: rgba(0, 0, 0, 0.7);  /* Semi-transparent background */
+    z-index: 1000;  /* Ensures the game over container appears above other elements */
+    gap: 20px;  /* Space between elements */
+    flex-direction: column;  /* Align items vertically */
+    visibility: hidden;  /* Initially hidden */
+}
+
+#gameOverContainer.visible {
+    visibility: visible;  /* Becomes visible when the "visible" class is added */
+}
+
+#gameOverMessage {
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.8);
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;  
+    margin: 20px;
+}
+
+#finalScoreMessage {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+#finalScore, #highScoreMessage {
+    font-size: 18px;
+    margin: 20px;
+}
+
+/* Button Style */
+#restartButton {
+    padding: 10px 20px;
+    font-size: 18px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 100px;
+}
+
+#restartButton:hover {
+    background-color: #45a049; /* Darken the button on hover */
+}

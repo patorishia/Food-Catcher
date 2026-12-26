@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Food Catcher Game</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/addons/p5.sound.min.js"></script>
+    <script src="https://unpkg.com/ml5@1/dist/ml5.js"></script>
+</head>
+<body>
+    <main>
+        <!-- Game Bar -->
+        <div id="gameBar">
+            <div id="livesAndScore">
+                <div id="lives"></div>
+                <div id="score"></div>
+            </div>
+            <div id="gameLogo">Food Catcher</div>
+            <div id="trainerContainer">
+                <div id="trainerText"></div>
+                <img id="trainerImg" src="/images/trainer.png" alt="Trainer" />
+            </div>
+        </div>
+      
+  <!-- Game Over Container -->
+        <div id="gameOverContainer">
+            <div id="gameOverMessage">
+                <div id="finalScoreMessage">Game Over</div>
+                <div id="finalScore"></div>
+                <div id="highScoreMessage"><span id="highScore">0</span></div>
+                <button id="restartButton" onclick="restartGame()">Play Again</button>
+            </div>
+        </div>
+      
+    </main>
+
+    <script src="sketch.js"></script>
+</body>
+</html>
+
