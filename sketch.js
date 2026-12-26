@@ -1502,7 +1502,7 @@ function handleGameEvent(event, detail = {}) {
     } else if (event === 'over') {
         stopBgMusic();
         pendingGameOverAt = now + BURST_DELAY_MS;
-        ui.cameraStatus.textContent = 'A barriga-balão rebentou!';
+        ui.cameraStatus.textContent = 'A barriga-balão rebentou em confetes!';
     }
 }
 
