@@ -1,41 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Food Catcher Game</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/addons/p5.sound.min.js"></script>
-    <script src="https://unpkg.com/ml5@1/dist/ml5.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="p5.js"></script>
+    <script defer src="p5.sound.min.js"></script>
+    <script defer src="ml5.js"></script>
+    <script defer src="game-core.js"></script>
+    <script defer src="sketch.js"></script>
 </head>
 <body>
+    <header id="gameBar">
+        <div id="livesAndScore">
+            <div id="lives">LIVES: ❤️❤️❤️</div>
+            <div id="score">SCORE: 0 XP</div>
+        </div>
+        <h1 id="gameLogo">Food Catcher</h1>
+        <div id="trainerContainer">
+            <div id="trainerText" aria-live="polite"></div>
+            <img id="trainerImg" src="images/trainer.png" alt="">
+        </div>
+    </header>
     <main>
-        <!-- Game Bar -->
-        <div id="gameBar">
-            <div id="livesAndScore">
-                <div id="lives"></div>
-                <div id="score"></div>
-            </div>
-            <div id="gameLogo">Food Catcher</div>
-            <div id="trainerContainer">
-                <div id="trainerText"></div>
-                <img id="trainerImg" src="/images/trainer.png" alt="Trainer" />
-            </div>
-        </div>
-      
-  <!-- Game Over Container -->
-        <div id="gameOverContainer">
+        <section id="cameraControls" aria-label="Camera controls">
+            <button id="cameraButton" type="button">Enable camera</button>
+            <p id="cameraStatus" role="status">Enable your camera to play. Move your nose into the green zone to start.</p>
+        </section>
+        <div id="gameCanvas"></div>
+        <section id="gameOverContainer" role="dialog" aria-modal="true" aria-labelledby="finalScoreMessage">
             <div id="gameOverMessage">
-                <div id="finalScoreMessage">Game Over</div>
-                <div id="finalScore"></div>
-                <div id="highScoreMessage"><span id="highScore">0</span></div>
-                <button id="restartButton" onclick="restartGame()">Play Again</button>
+                <h2 id="finalScoreMessage">Game Over</h2>
+                <p id="finalScore"></p>
+                <p id="highScore"></p>
+                <button id="restartButton" type="button">Play Again</button>
             </div>
-        </div>
-      
+        </section>
     </main>
-
-    <script src="sketch.js"></script>
 </body>
 </html>
-
